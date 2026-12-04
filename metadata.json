@@ -1,0 +1,6 @@
+{
+  "name": "Vinxa Web",
+  "description": "Record from your microphone or a shared meeting tab, stream live transcription with speaker labels and timestamps, and share clean notes the moment the call ends.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
