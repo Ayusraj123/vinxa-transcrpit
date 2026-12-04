@@ -1,10 +1,22 @@
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 import type { AskResponse, Meeting, MeetingSummary, TranscriptSegment } from '../src/types.ts';
 
+export function resolveApiKey(): string | undefined {
+  const ayusKey = process.env.AYUS_API_KEY?.trim();
+  if (ayusKey && ayusKey !== 'MY_AYUS_API_KEY') {
+    return ayusKey;
+  }
+  const fallbackKey = process.env.GEMINI_API_KEY?.trim();
+  if (fallbackKey && fallbackKey !== 'MY_GEMINI_API_KEY') {
+    return fallbackKey;
+  }
+  return undefined;
+}
+
 export function getGeminiClient(apiVersion?: string): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    throw new Error('GEMINI_API_KEY is not configured. Add it in Settings > Secrets.');
+  const apiKey = resolveApiKey();
+  if (!apiKey) {
+    throw new Error('AYUS_API_KEY is not configured. Add AYUS_API_KEY in .env or Settings > Secrets.');
   }
   return new GoogleGenAI({
     apiKey,
@@ -23,26 +35,26 @@ export function formatGeminiError(err: unknown): { status: number; message: stri
     err instanceof Error
       ? err.message
       : obj?.message || obj?.error?.message || obj?.reason || String(err);
-  if (raw.includes('GEMINI_API_KEY is not configured')) {
+  if (raw.includes('AYUS_API_KEY is not configured')) {
     return { status: 500, message: raw };
   }
   if (raw.includes('403') || raw.includes('PERMISSION_DENIED')) {
     return {
       status: 403,
-      message: 'Gemini API permission denied. Please verify your API key in Settings > Secrets.',
+      message: 'API permission denied. Please verify AYUS_API_KEY in .env or Settings > Secrets.',
     };
   }
   if (raw.includes('400') || raw.includes('API_KEY_INVALID')) {
     return {
       status: 400,
-      message: 'Invalid Gemini API request or key. Please check Settings > Secrets.',
+      message: 'Invalid API request or key. Please check AYUS_API_KEY in .env or Settings > Secrets.',
     };
   }
   if (raw.includes('429') || raw.includes('RESOURCE_EXHAUSTED')) {
     return {
       status: 429,
       message:
-        'Gemini API rate limit reached (429). Wait 30–60 seconds or update your API key in Settings > Secrets.',
+        'API rate limit reached (429). Wait 30–60 seconds or update AYUS_API_KEY in .env or Settings > Secrets.',
     };
   }
   if (raw.includes('404') || raw.includes('NOT_FOUND')) {

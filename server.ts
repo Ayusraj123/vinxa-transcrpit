@@ -14,6 +14,7 @@ import {
   clearAllMeetings,
 } from './server/storage.ts';
 import {
+  resolveApiKey,
   getGeminiClient,
   formatGeminiError,
   generateMeetingSummary,
@@ -34,7 +35,7 @@ app.use(express.json({ limit: '15mb' }));
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY') });
+  res.json({ ok: true, hasKey: Boolean(resolveApiKey()) });
 });
 
 // List all meetings
